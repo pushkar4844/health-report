@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Dashboard — Pushkar Patil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #F5F6F8;
+      --card: #FFFFFF;
+      --fg: #111827;
+      --muted: #6B7280;
+      --accent: #0F766E;
+      --accent-light: #F0FDFA;
+      --border: #E5E7EB;
+      --danger: #B91C1C;
+      --danger-light: #FEF2F2;
+      --warning: #B45309;
+      --warning-light: #FFFBEB;
+      --success: #047857;
+      --success-light: #ECFDF5;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--fg); }
+
+    /* Sticky nav */
+    .top-nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(245,246,248,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-nav a {
+      color: var(--muted); text-decoration: none; font-size: 0.8125rem;
+      font-weight: 600; letter-spacing: 0.02em; padding: 0.75rem 0;
+      border-bottom: 2px solid transparent; transition: all 0.2s;
+    }
+    .top-nav a:hover, .top-nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Bracket number */
+    .bracket-num {
+      font-size: 5rem; font-weight: 300; line-height: 1;
+      color: var(--accent); opacity: 0.25; user-select: none;
+    }
+
+    /* Question label */
+    .q-label {
+      font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem;
+    }
+
+    /* Status badges */
+    .badge { font-size: 0.6875rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 4px; letter-spacing: 0.02em; }
+    .badge-danger { background: var(--danger-light); color: var(--danger); }
+    .badge-warning { background: var(--warning-light); color: var(--warning); }
+    .badge-success { background: var(--success-light); color: var(--success); }
+
+    /* Problem row */
+    .problem-row { padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .problem-row:last-child { border-bottom: none; }
+
+    /* Trend bar */
+    .trend-track { height: 8px; background: #F3F4F6; border-radius: 4px; position: relative; overflow: visible; }
+    .trend-fill { height: 100%; border-radius: 4px; position: relative; }
+    .trend-normal { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed #9CA3AF; }
+    .trend-label { position: absolute; top: 14px; font-size: 0.625rem; color: var(--muted); white-space: nowrap; }
+
+    /* Chain diagram */
+    .chain { padding-left: 1.75rem; position: relative; }
+    .chain-item { position: relative; padding-bottom: 1.5rem; }
+    .chain-item::before {
+      content: ''; position: absolute; left: -1.375rem; top: 0.375rem;
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    }
+    .chain-item::after {
+      content: ''; position: absolute; left: -1.1rem; top: 0.95rem;
+      width: 1.5px; height: calc(100% - 0.5rem); background: var(--border);
+    }
+    .chain-item:last-child::after { display: none; }
+    .chain-item.loop::before { background: var(--warning); }
+
+    /* Med table */
+    .med-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .med-table th { text-align: left; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--muted); padding: 0.5rem 0.75rem; border-bottom: 2px solid var(--border); }
+    .med-table td { padding: 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .med-table tr:last-child td { border-bottom: none; }
+    .med-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+    /* Section fade-in */
+    .bracket-section { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .bracket-section.visible { opacity: 1; transform: translateY(0); }
+
+    /* Divider */
+    .q-divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+    /* Ruled out chips */
+    .ruleout { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem;
+      color: var(--success); background: var(--success-light); padding: 0.25rem 0.6rem; border-radius: 4px; margin: 0.2rem; }
+
+    @media (max-width: 640px) {
+      .bracket-num { font-size: 3.5rem; }
+      .med-table { min-width: 540px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bracket-section { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <nav class="top-nav" role="navigation" aria-label="Section navigation">
+    <div class="max-w-3xl mx-auto px-6 flex gap-8">
+      <a href="#fitness">Fitness Panel</a>
+      <a href="#liver-gut">Liver & Gut</a>
+      <a href="#fertility">Fertility</a>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <header class="max-w-3xl mx-auto px-6 pt-12 pb-8">
+    <p class="text-xs font-semibold tracking-widest uppercase text-[--muted] mb-2">Health Report Analysis</p>
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Pushkar Patil</h1>
+    <p class="text-[--muted] mt-1 text-sm">28 Years / Male / Blood Group: A+ &middot; April 2026 – July 2026</p>
+
+    <div class="flex flex-wrap gap-3 mt-6">
+      <div class="flex items-center gap-2 bg-[--danger-light] px-3 py-2 rounded-lg">
+        <span class="text-[--danger] font-bold text-lg leading-none">10</span>
+        <span class="text-[--danger] text-xs font-semibold">Abnormal</span>
+      </div>
+      <div class="flex items-center gap-2 bg-[--warning-light] px-3 py-2 rounded-lg">
+        <span class="text-[--warning] font-bold text-lg leading-none">6</span>
+        <span class="text-[--warning] text-xs font-semibold">Borderline</span>
+      </div>
+      <div class="flex items-center gap-2 bg-[--success-light] px-3 py-2 rounded-lg">
+        <span class="text-[--success] font-bold text-lg leading-none">45</span>
+        <span class="text-[--success] text-xs font-semibold">Normal</span>
+      </div>
+      <div class="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-lg">
+        <span class="text-[--muted] font-bold text-lg leading-none">17</span>
+        <span class="text-[--muted] text-xs font-semibold">Reports</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-6 pb-20">
+
+    <!-- ============================== -->
+    <!-- BRACKET 1: FITNESS PANEL       -->
+    <!-- ============================== -->
+    <section id="fitness" class="bracket-section mb-16">
+      <div class="bg-[--card] rounded-2xl shadow-sm border border-[--border] overflow-hidden">
+
+        <!-- Bracket Header -->
+        <div class="px-6 sm:px-8 pt-8 pb-6 border-b border-[--border]">
+          <div class="flex items-end gap-4">
+            <span class="bracket-num">01</span>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Fitness Panel</h2>
+              <p class="text-[--muted] text-sm mt-1">Your baseline metabolic health — uric acid, vitamins, blood sugar, inflammation</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 sm:px-8 py-8">
+
+          <!-- Q1: What is wrong? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-circle-exclamation mr-1"></i> What is wrong?</p>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Chronic High Uric Acid</span>
+                <span class="badge badge-danger">ABNORMAL</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">Tested 4 times over 3 months — every result above normal. Ranging from 8.9 to 10.8 mg/dL (max normal: 7.7). This is a persistent metabolic problem, not a one-time spike.</p>
+              <!-- Trend bars -->
+              <div class="mt-3 space-y-2.5">
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="text-[--muted]">01 Apr</span><span class="font-semibold text-[--danger]">10.1</span></div>
+                  <div class="trend-track"><div class="trend-fill bg-[--danger]" style="width:76%"></div><div class="trend-normal" style="left:57%"></div><div class="trend-label" style="left:57%">7.7</div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="text-[--muted]">24 Apr</span><span class="font-semibold text-[--danger]">8.9</span></div>
+                  <div class="trend-track"><div class="trend-fill bg-[--danger]" style="width:67%"></div><div class="trend-normal" style="left:57%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="text-[--muted]">05 May</span><span class="font-semibold text-[--danger]">10.8</span></div>
+                  <div class="trend-track"><div class="trend-fill bg-[--danger]" style="width:81%"></div><div class="trend-normal" style="left:57%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="text-[--muted]">27 May</span><span class="font-semibold text-[--danger]">9.1</span></div>
+                  <div class="trend-track"><div class="trend-fill bg-[--danger]" style="width:68%"></div><div class="trend-normal" style="left:57%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Vitamin D Deficient → Improving</span>
+                <span class="badge badge-warning">INSUFFICIENT</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">April: 19.5 ng/mL (deficient, below 20). July: 23 ng/mL (insufficient, still below 30 target). Supplementing with Calsure D3 66K weekly. Contributing to body pain and immune issues until it reaches 30+.</p>
+              <div class="flex gap-4 mt-2">
+                <div class="text-center"><div class="text-xs text-[--muted]">Apr</div><div class="text-sm font-bold text-[--danger]">19.5</div></div>
+                <div class="text-[--muted] flex items-center"><i class="fa-solid fa-arrow-right text-xs"></i></div>
+                <div class="text-center"><div class="text-xs text-[--muted]">Jul</div><div class="text-sm font-bold text-[--warning]">23.0</div></div>
+                <div class="text-[--muted] flex items-center"><i class="fa-solid fa-arrow-right text-xs"></i></div>
+                <div class="text-center"><div class="text-xs text-[--muted]">Target</div><div class="text-sm font-bold text-[--success]">30+</div></div>
+              </div>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Hemoglobin Dropping — Mild Anemia</span>
+                <span class="badge badge-danger">LOW</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">14.5 (Apr) → 13.9 (May) → 12.7 (Jul 7) → 13.3 (Jul 28). Consistent downward trend. Iron and ferritin are normal, so this is NOT iron-deficiency anemia — likely anemia of chronic inflammation.</p>
+              <div class="flex gap-4 mt-2">
+                <div class="text-center"><div class="text-xs text-[--muted]">Apr</div><div class="text-sm font-bold text-[--success]">14.5</div></div>
+                <div class="text-center"><div class="text-xs text-[--muted]">May</div><div class="text-sm font-bold text-[--success]">13.9</div></div>
+                <div class="text-center"><div class="text-xs text-[--muted]">Jul 7</div><div class="text-sm font-bold text-[--danger]">12.7</div></div>
+                <div class="text-center"><div class="text-xs text-[--muted]">Jul 28</div><div class="text-sm font-bold text-[--warning]">13.3</div></div>
+              </div>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">HbA1c — Prediabetic Edge, Now Improved</span>
+                <span class="badge badge-success">IMPROVED</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">April: 5.7% (prediabetic boundary) → July: 5.6% (normal). Estimated avg glucose 114 mg/dL. Diet and lifestyle changes are working. This improvement needs to continue.</p>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Immune Overload (High IgE)</span>
+                <span class="badge badge-danger">2.8x NORMAL</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">IgE at 407–447 (normal: below 158–200). Only 3 out of 107 allergens triggered (all pollen: Willow, Goldenrod, Dandelion). Zero food allergies. The very high total IgE vs few allergens suggests broader immune dysregulation.</p>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q2: What did the doctor say? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-user-doctor mr-1"></i> What did the doctor say?</p>
+            <p class="text-sm leading-relaxed mb-3">The metabolic pattern — high uric acid, borderline HbA1c, fatty liver, Vitamin D deficiency — points to <strong>early insulin resistance driving a metabolic syndrome cascade</strong>. This is not one isolated problem; it's a connected system that needs to be addressed at the root.</p>
+            <p class="text-sm leading-relaxed mb-3">Doctors confirmed the anemia is <strong>not iron-deficiency</strong> (iron 96, ferritin 114, TIBC 348 — all normal). It is normocytic normochromic, consistent with anemia of chronic disease.</p>
+            <p class="text-sm text-[--muted] mb-2">Ruled out:</p>
+            <div class="flex flex-wrap gap-1">
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Rheumatoid Arthritis (RF 4.2)</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Systemic inflammation (ESR 14)</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Cardiac inflammation (hs-CRP 1.23)</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Thyroid issue (TSH/T3/T4 normal)</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Iron deficiency</span>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q3: Medications -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-pills mr-1"></i> What are the medications?</p>
+            <div class="med-table-wrap">
+              <table class="med-table">
+                <thead><tr><th>Medicine</th><th>Purpose</th><th>Dose</th><th>Duration</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-semibold">Febustat 40mg</td><td>Lowers uric acid (blocks xanthine oxidase)</td><td>Once daily, after food</td><td>90 days</td></tr>
+                  <tr><td class="font-semibold">Calsure D3 66K</td><td>High-dose Vitamin D supplement</td><td>Once a week</td><td>12 weeks</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q4: How is everything linked? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-link mr-1"></i> How is everything linked?</p>
+            <div class="chain mt-3">
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Insulin Resistance Begins</p>
+                <p class="text-xs text-[--muted] mt-0.5">HbA1c at 5.7% — your body needs extra insulin to manage blood sugar. You don't feel it yet, but the excess insulin is already driving downstream problems.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Excess Insulin Tells Liver to Store Fat</p>
+                <p class="text-xs text-[--muted] mt-0.5">The liver converts surplus energy into fat. This is the beginning of fatty liver (covered in Bracket 2), which in turn overproduces uric acid.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Uric Acid Rises — Two Forces Pushing It Up</p>
+                <p class="text-xs text-[--muted] mt-0.5">Fatty liver overproduces uric acid. At the same time, high insulin activates URAT1 in kidneys, telling them to reabsorb uric acid back into blood instead of flushing it out. GFR is also mildly reduced (88 vs 90+).</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Crystals Form → Body Pain</p>
+                <p class="text-xs text-[--muted] mt-0.5">Above 6.8 mg/dL, uric acid crystallizes into needle-like microcrystals in joints and soft tissues. Your levels (8.9–10.8) are 30–55% above this threshold. Even without a gout attack, these cause chronic low-grade aches.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Vitamin D Deficiency Amplifies Everything</p>
+                <p class="text-xs text-[--muted] mt-0.5">At 19.5, Vitamin D worsens insulin resistance, weakens your ability to handle crystal inflammation, and directly causes bone/muscle aches. It also impairs immune regulation, feeding the IgE overactivation.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">High IgE = Background Inflammation</p>
+                <p class="text-xs text-[--muted] mt-0.5">Immune system stuck in overdrive at 2–3x normal. Burns energy, creates fatigue, adds to the overall inflammatory load on top of uric acid crystals and low Vitamin D.</p>
+              </div>
+              <div class="chain-item loop">
+                <p class="text-sm font-semibold text-[--warning]">The Feedback Loop</p>
+                <p class="text-xs text-[--muted] mt-0.5">High uric acid worsens insulin resistance. Fatty liver worsens insulin resistance. Insulin resistance retains more uric acid. Vitamin D deficiency worsens all three. Breaking any one link — especially through diet/exercise and fixing Vitamin D — starts reversing the cascade.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== -->
+    <!-- BRACKET 2: LIVER & GUT         -->
+    <!-- ============================== -->
+    <section id="liver-gut" class="bracket-section mb-16">
+      <div class="bg-[--card] rounded-2xl shadow-sm border border-[--border] overflow-hidden">
+
+        <div class="px-6 sm:px-8 pt-8 pb-6 border-b border-[--border]">
+          <div class="flex items-end gap-4">
+            <span class="bracket-num">02</span>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Liver & Gut</h2>
+              <p class="text-[--muted] text-sm mt-1">Fatty liver, gut bacteria imbalance, and why you rush to the washroom after every meal</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 sm:px-8 py-8">
+
+          <!-- Q1: What is wrong? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-circle-exclamation mr-1"></i> What is wrong?</p>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Grade I Fatty Liver</span>
+                <span class="badge badge-danger">ABNORMAL</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed mb-2">Your liver is storing excess fat inside its cells and is enlarged (15.4 cm, normal &lt;15 cm). "Grade I" is the mildest stage — reversible, but needs action. The ultrasound shows increased echogenicity (brighter than normal due to fat). Blood tests confirm liver cell stress:</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+                <div class="bg-[--danger-light] rounded-lg p-3 text-center">
+                  <div class="text-xs text-[--muted]">Liver Size</div>
+                  <div class="text-lg font-bold text-[--danger]">15.4 cm</div>
+                  <div class="text-[0.625rem] text-[--muted]">Normal &lt;15</div>
+                </div>
+                <div class="bg-[--danger-light] rounded-lg p-3 text-center">
+                  <div class="text-xs text-[--muted]">SGPT (ALT)</div>
+                  <div class="text-lg font-bold text-[--danger]">55.9</div>
+                  <div class="text-[0.625rem] text-[--muted]">Normal 0–45</div>
+                </div>
+                <div class="bg-[--warning-light] rounded-lg p-3 text-center">
+                  <div class="text-xs text-[--muted]">Bilirubin Total</div>
+                  <div class="text-lg font-bold text-[--warning]">1.39</div>
+                  <div class="text-[0.625rem] text-[--muted]">Normal 0–1.20</div>
+                </div>
+                <div class="bg-[--warning-light] rounded-lg p-3 text-center">
+                  <div class="text-xs text-[--muted]">FibroScan CAP</div>
+                  <div class="text-lg font-bold text-[--warning]">314</div>
+                  <div class="text-[0.625rem] text-[--muted]">Steatosis confirmed</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Gut Dysbiosis — Imbalanced Gut Bacteria</span>
+                <span class="badge badge-danger">ABNORMAL</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">Stool test shows your intestinal lining is mildly inflamed and the microbial balance is disrupted. Pus cells (4–5/hpf, max 3) = active inflammation. Yeast (2–3) = fungal overgrowth. Excess bacteria visible = dysbiosis. Together, these irritate the gut lining and speed up digestion.</p>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Washroom Urgency After Every Meal</span>
+                <span class="badge badge-warning">SYMPTOM</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">The gastrocolic reflex (a normal "make room" signal after eating) is exaggerated because your gut lining is inflamed. Inflamed tissue is hypersensitive — even a small meal triggers an urgent "evacuate now" signal. Yeast and bacteria ferment food, producing gas and speeding up transit time. Poor bile from the fatty liver means undigested fat irritates the colon further.</p>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q2: What did the doctor say? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-user-doctor mr-1"></i> What did the doctor say?</p>
+            <div class="bg-[--accent-light] border border-[--accent] border-opacity-20 rounded-lg p-4 mb-4">
+              <p class="text-sm font-semibold">Dr. Mahesh R. Mahadik</p>
+              <p class="text-xs text-[--muted]">Gastro Hub, Pimpri &middot; 03 Jul 2026</p>
+              <p class="text-sm mt-2 leading-relaxed"><strong>Diagnosis:</strong> Post-Infection IBS with Grade I Fatty Liver. FibroScan: CAP 314 (confirms fat), LSM 4.4 (no significant fibrosis — good news, liver isn't scarred yet).</p>
+              <p class="text-sm mt-2 leading-relaxed"><strong>Key advice:</strong> Treat the fatty liver and gut simultaneously. Liver protectant + bile flow improver + IBS antispasmodic + probiotic. Review in October 2026.</p>
+            </div>
+            <p class="text-sm text-[--muted] mb-2">Ruled out (serious conditions):</p>
+            <div class="flex flex-wrap gap-1">
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> IBD / Crohn's / UC (Calprotectin 32)</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> H. Pylori infection</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Food allergies (0/107)</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Parasites / worms</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Internal bleeding</span>
+              <span class="ruleout"><i class="fa-solid fa-check text-[0.6rem]"></i> Liver fibrosis (LSM 4.4)</span>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q3: Medications -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-pills mr-1"></i> What are the medications?</p>
+            <div class="med-table-wrap">
+              <table class="med-table">
+                <thead><tr><th>Medicine</th><th>Purpose</th><th>Dose</th><th>Duration</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-semibold">Nashliv Tab</td><td>Liver protectant — helps reverse fatty liver</td><td>Twice daily</td><td>90 days</td></tr>
+                  <tr><td class="font-semibold">Bilyspa 4mg</td><td>Bile flow improver — aids fat digestion</td><td>Once daily, after food</td><td>90 days</td></tr>
+                  <tr><td class="font-semibold">Colospa X</td><td>Antispasmodic — reduces gut cramps and urgency</td><td>Twice daily, after food</td><td>15 days</td></tr>
+                  <tr><td class="font-semibold">Sompraz 40mg</td><td>Acid reducer — protects stomach lining</td><td>Once daily, empty stomach</td><td>15 days</td></tr>
+                  <tr><td class="font-semibold">Providac Cap</td><td>Probiotic — restores healthy gut bacteria</td><td>Once daily, after food</td><td>30 days</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q4: How is everything linked? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-link mr-1"></i> How is everything linked?</p>
+            <div class="chain mt-3">
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Insulin Resistance Drives Fat Into the Liver</p>
+                <p class="text-xs text-[--muted] mt-0.5">From Bracket 1: excess insulin directly tells the liver to store fat. HbA1c at 5.7% was the early warning sign. This is where the fatty liver begins.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Fatty Liver Produces Poor-Quality Bile</p>
+                <p class="text-xs text-[--muted] mt-0.5">A healthy liver makes bile to break down fats. A fatty, stressed liver doesn't produce it efficiently. Undigested fat reaching the lower intestine acts as an irritant.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Irritated Gut Lining + Immune Dysregulation → Dysbiosis</p>
+                <p class="text-xs text-[--muted] mt-0.5">The combination of poor bile, high IgE (immune overload from Bracket 1), and Vitamin D deficiency weakens the gut barrier. Harmful yeast and bacteria take over. Pus cells appear — the gut wall is actively fighting.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Dysbiosis → Fermentation → Gas → Faster Transit</p>
+                <p class="text-xs text-[--muted] mt-0.5">Yeast and excess bacteria ferment your food, producing gas and irritating byproducts. This speeds up how fast food moves through your intestines, leaving less time for water absorption.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Inflamed Lining + Fast Transit = Washroom Urgency</p>
+                <p class="text-xs text-[--muted] mt-0.5">The inflamed gut lining (like a sunburn inside) is hypersensitive to the normal gastrocolic reflex. A normal "gentle nudge" becomes an urgent alarm after every meal. This is functional — the plumbing works, the chemistry is off. Treatable and reversible.</p>
+              </div>
+              <div class="chain-item loop">
+                <p class="text-sm font-semibold text-[--warning]">The Loop Back to the Liver</p>
+                <p class="text-xs text-[--muted] mt-0.5">Gut dysbiosis increases intestinal permeability ("leaky gut"), allowing bacterial toxins into the portal vein — straight to the liver. This worsens liver inflammation and fat accumulation. Fix the gut → help the liver. Fix the liver → better bile → help the gut.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== -->
+    <!-- BRACKET 3: FERTILITY           -->
+    <!-- ============================== -->
+    <section id="fertility" class="bracket-section mb-16">
+      <div class="bg-[--card] rounded-2xl shadow-sm border border-[--border] overflow-hidden">
+
+        <div class="px-6 sm:px-8 pt-8 pb-6 border-b border-[--border]">
+          <div class="flex items-end gap-4">
+            <span class="bracket-num">03</span>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Fertility</h2>
+              <p class="text-[--muted] text-sm mt-1">Semen analysis results, hormone panel, and how the metabolic issues above affect sperm production</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 sm:px-8 py-8">
+
+          <!-- Q1: What is wrong? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-circle-exclamation mr-1"></i> What is wrong?</p>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Low Sperm Count (Oligospermia)</span>
+                <span class="badge badge-danger">LOW</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">12 million/ml vs WHO minimum of 15 million/ml — 20% below the lower reference limit. This means fewer sperm available to reach the egg.</p>
+              <div class="flex items-center gap-4 mt-2">
+                <div class="text-center"><div class="text-xs text-[--muted]">Your Count</div><div class="text-lg font-bold text-[--danger]">12M</div></div>
+                <div class="text-[--muted]"><i class="fa-solid fa-arrow-right text-xs"></i></div>
+                <div class="text-center"><div class="text-xs text-[--muted]">WHO Minimum</div><div class="text-lg font-bold text-[--success]">15M</div></div>
+              </div>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Poor Motility Quality (Asthenospermia)</span>
+                <span class="badge badge-danger">POOR</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed mb-2">Total motility is 50% (near the 55% cutoff), but the quality is the real problem:</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="bg-[--danger-light] rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">Grade IV (Fast)</div>
+                  <div class="text-base font-bold text-[--danger]">0%</div>
+                </div>
+                <div class="bg-[--warning-light] rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">Grade III (Moderate)</div>
+                  <div class="text-base font-bold text-[--warning]">10%</div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">Grade II (Sluggish)</div>
+                  <div class="text-base font-bold">60%</div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">Grade I (Weak)</div>
+                  <div class="text-base font-bold">30%</div>
+                </div>
+              </div>
+              <p class="text-xs text-[--muted] mt-2">Zero fast-moving sperm. 90% of motile sperm are sluggish or weak. Effective sperm reaching the egg is significantly reduced.</p>
+            </div>
+
+            <div class="problem-row">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">High Head Defects</span>
+                <span class="badge badge-warning">35%</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">35% of sperm have abnormal head shapes. However, normal morphology is at 10% which meets the WHO minimum of 4%, so this is a secondary concern.</p>
+            </div>
+
+            <div class="problem-row" style="border-bottom:none;">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="font-semibold">Hormone Panel — Normal</span>
+                <span class="badge badge-success">REASSURING</span>
+              </div>
+              <p class="text-sm text-[--muted] leading-relaxed">Testosterone 506.5 (improved from 341.5), FSH 2.8, LH 6.70, Prolactin 11.84 — all normal. The brain-to-testes signaling is intact. The problem is at the testicular or environmental level, not hormonal.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+                <div class="bg-[--success-light] rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">Testosterone</div>
+                  <div class="text-sm font-bold text-[--success]">506.5</div>
+                </div>
+                <div class="bg-[--success-light] rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">FSH</div>
+                  <div class="text-sm font-bold text-[--success]">2.8</div>
+                </div>
+                <div class="bg-[--success-light] rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">LH</div>
+                  <div class="text-sm font-bold text-[--success]">6.70</div>
+                </div>
+                <div class="bg-[--success-light] rounded-lg p-2.5 text-center">
+                  <div class="text-[0.625rem] text-[--muted]">Prolactin</div>
+                  <div class="text-sm font-bold text-[--success]">11.84</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q2: What did the doctor say? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-user-doctor mr-1"></i> What did the doctor say?</p>
+            <div class="bg-[--accent-light] border border-[--accent] border-opacity-20 rounded-lg p-4 mb-4">
+              <p class="text-sm font-semibold">Dr. Payal Khodke</p>
+              <p class="text-xs text-[--muted]">Akshaya Hospital, Pune &middot; 11 Jul 2026</p>
+              <p class="text-sm mt-2 leading-relaxed"><strong>Diagnosis:</strong> Mild Oligospermia with Asthenospermia. Focus on improving sperm count and quality through supplements. <strong>No varicocelectomy surgery advised at this time.</strong></p>
+            </div>
+            <p class="text-sm leading-relaxed mb-3"><strong>All three doctors agree on a conservative approach first:</strong></p>
+            <ul class="text-sm text-[--muted] space-y-1.5 ml-4 list-disc">
+              <li><strong>Dr. Payal Ghodke</strong> (Fertility) — Diet and medications first. No surgery.</li>
+              <li><strong>Dr. Smita</strong> (Family physician) — Same: diet, meds, wait and retest.</li>
+              <li><strong>Dr. Mehta</strong> — Conservative approach first.</li>
+            </ul>
+            <p class="text-sm text-[--muted] mt-3"><strong>Plan:</strong> Repeat semen analysis during September 2026 India visit, after 2–3 months of treatment. Reassess then.</p>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q3: Medications -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-pills mr-1"></i> What are the medications?</p>
+            <div class="med-table-wrap">
+              <table class="med-table">
+                <thead><tr><th>Medicine</th><th>Purpose</th><th>Dose</th><th>Duration</th></tr></thead>
+                <tbody>
+                  <tr><td class="font-semibold">CoQ10</td><td>Antioxidant — supports sperm energy production and quality</td><td>Daily</td><td>Ongoing</td></tr>
+                  <tr><td class="font-semibold">Ubiquol / Fertility Supplements</td><td>Supports sperm motility and overall fertility</td><td>As directed</td><td>Ongoing</td></tr>
+                  <tr><td class="font-semibold">Calsure D3 66K</td><td>Vitamin D — indirectly supports sperm production (shared with Bracket 1)</td><td>Once a week</td><td>12 weeks</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q4: How is everything linked? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-link mr-1"></i> How is everything linked?</p>
+            <div class="chain mt-3">
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Hormones Are Fine — So the Problem Is Local</p>
+                <p class="text-xs text-[--muted] mt-0.5">Testosterone (506), FSH (2.8), LH (6.70) are all normal. The brain is sending the right signals. The issue is at the testicular level — the factory is receiving orders but producing below capacity.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Oxidative Stress from Metabolic Issues</p>
+                <p class="text-xs text-[--muted] mt-0.5">Chronic high uric acid (Brackets 1–2) creates oxidative stress — free radicals that damage cells, including sperm-producing cells in the testes. Fatty liver and insulin resistance compound this by creating a pro-inflammatory metabolic environment.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Heat and Inflammation Impair Sperm Production</p>
+                <p class="text-xs text-[--muted] mt-0.5">Sperm production is temperature-sensitive. Systemic inflammation (from uric acid crystals, gut dysbiosis, high IgE) can raise scrotal temperature and directly impair spermatogenesis. This also explains the poor motility — sperm need a clean, cool, low-oxidative-stress environment to develop properly.</p>
+              </div>
+              <div class="chain-item">
+                <p class="text-sm font-semibold">Vitamin D Deficiency Is a Direct Hit</p>
+                <p class="text-xs text-[--muted] mt-0.5">Vitamin D receptors are present in testicular tissue. Research links Vitamin D deficiency to lower sperm count and motility. Your level at 19.5 is directly contributing to the problem.</p>
+              </div>
+              <div class="chain-item loop">
+                <p class="text-sm font-semibold text-[--warning]">Why Surgery Is Not the Answer Right Now</p>
+                <p class="text-xs text-[--muted] mt-0.5">Varicocele surgery would only help if the veins were the primary cause. Here, the metabolic environment (oxidative stress, inflammation, Vitamin D deficiency) is the dominant factor. Fix the metabolic base — uric acid down, liver improving, Vitamin D up, inflammation reducing — and sperm parameters should improve. The September retest will show if this approach is working.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-3xl mx-auto px-6 pb-12">
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-5">
+      <div class="flex gap-2 items-start">
+        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-sm"></i>
+        <div>
+          <p class="text-sm font-semibold text-amber-800">Disclaimer</p>
+          <p class="text-xs text-amber-700 mt-1 leading-relaxed">This is a personal data summary for reference only, not a medical diagnosis. All analysis is derived from 17 lab reports and 2 prescriptions dated April–July 2026. Consult a qualified physician before making any treatment decisions. Last updated 29 Jul 2026.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll-triggered fade-in for each bracket section
+    const sections = document.querySelectorAll('.bracket-section');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    sections.forEach(s => observer.observe(s));
+
+    // Active nav link highlighting
+    const navLinks = document.querySelectorAll('.top-nav a');
+    const bracketSections = document.querySelectorAll('section[id]');
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { threshold: 0.3 });
+    bracketSections.forEach(s => navObserver.observe(s));
+
+    // Smooth scroll for nav links
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          const navHeight = document.querySelector('.top-nav').offsetHeight;
+          const y = target.getBoundingClientRect().top + window.pageYOffset - navHeight - 16;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
