@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,22 +22,71 @@
       --warning-light: #FFFBEB;
       --success: #047857;
       --success-light: #ECFDF5;
+      --hero-bg: linear-gradient(135deg, #F0FDFA 0%, #F5F6F8 50%, #FEF2F2 100%);
+      --nav-bg: rgba(245,246,248,0.85);
+      --card-hover: #F9FAFB;
+      --report-bg: #F9FAFB;
+      --report-border: #E5E7EB;
+      --reverse-bg: #F0FDF4;
+      --reverse-border: #BBF7D0;
+      --reverse-icon: #16A34A;
     }
+
+    [data-theme="dark"] {
+      --bg: #0F172A;
+      --card: #1E293B;
+      --fg: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #2DD4BF;
+      --accent-light: #0F2A2A;
+      --border: #334155;
+      --danger: #F87171;
+      --danger-light: #1E1215;
+      --warning: #FBBF24;
+      --warning-light: #1E1A0F;
+      --success: #34D399;
+      --success-light: #0F1E1A;
+      --hero-bg: linear-gradient(135deg, #0F2A2A 0%, #0F172A 50%, #1E1215 100%);
+      --nav-bg: rgba(15,23,42,0.85);
+      --card-hover: #253449;
+      --report-bg: #1E293B;
+      --report-border: #334155;
+      --reverse-bg: #0F1E1A;
+      --reverse-border: #1A3A2A;
+      --reverse-icon: #34D399;
+    }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--fg); }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--fg); transition: background 0.3s, color 0.3s; }
 
     /* Sticky nav */
     .top-nav {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(245,246,248,0.85); backdrop-filter: blur(12px);
+      background: var(--nav-bg); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      transition: background 0.3s, border-color 0.3s;
     }
     .top-nav a {
       color: var(--muted); text-decoration: none; font-size: 0.8125rem;
       font-weight: 600; letter-spacing: 0.02em; padding: 0.75rem 0;
       border-bottom: 2px solid transparent; transition: all 0.2s;
+      white-space: nowrap;
     }
     .top-nav a:hover, .top-nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Dark mode toggle */
+    .theme-toggle {
+      background: none; border: 1.5px solid var(--border); border-radius: 8px;
+      color: var(--muted); cursor: pointer; padding: 0.4rem 0.55rem;
+      font-size: 0.875rem; transition: all 0.2s; display: flex; align-items: center;
+      line-height: 1;
+    }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+    [data-theme="dark"] .theme-icon-light { display: none; }
+    [data-theme="light"] .theme-icon-dark { display: none; }
+
+    /* Hero section */
+    .hero { background: var(--hero-bg); transition: background 0.3s; }
 
     /* Bracket number */
     .bracket-num {
@@ -62,9 +111,9 @@
     .problem-row:last-child { border-bottom: none; }
 
     /* Trend bar */
-    .trend-track { height: 8px; background: #F3F4F6; border-radius: 4px; position: relative; overflow: visible; }
+    .trend-track { height: 8px; background: var(--border); border-radius: 4px; position: relative; overflow: visible; }
     .trend-fill { height: 100%; border-radius: 4px; position: relative; }
-    .trend-normal { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed #9CA3AF; }
+    .trend-normal { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px dashed var(--muted); }
     .trend-label { position: absolute; top: 14px; font-size: 0.625rem; color: var(--muted); white-space: nowrap; }
 
     /* Chain diagram */
@@ -80,6 +129,10 @@
     }
     .chain-item:last-child::after { display: none; }
     .chain-item.loop::before { background: var(--warning); }
+
+    /* Reversal chain (Q5) */
+    .reverse-chain .chain-item::before { background: var(--reverse-icon); }
+    .reverse-chain .chain-item::after { background: var(--reverse-border); }
 
     /* Med table */
     .med-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
@@ -100,9 +153,34 @@
     .ruleout { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem;
       color: var(--success); background: var(--success-light); padding: 0.25rem 0.6rem; border-radius: 4px; margin: 0.2rem; }
 
+    /* Report cards */
+    .report-card {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      padding: 0.875rem 1rem; border-radius: 10px;
+      border: 1px solid var(--report-border); background: var(--report-bg);
+      text-decoration: none; color: var(--fg); transition: all 0.2s;
+    }
+    .report-card:hover { border-color: var(--accent); background: var(--card-hover); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .report-icon { font-size: 1.25rem; flex-shrink: 0; width: 2rem; text-align: center; margin-top: 0.1rem; }
+    .report-meta { font-size: 0.6875rem; color: var(--muted); margin-top: 0.125rem; }
+
+    /* What's inside cards */
+    .inside-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem; transition: all 0.2s;
+    }
+    .inside-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+
+    /* Reversal box */
+    .reversal-box {
+      background: var(--reverse-bg); border: 1px solid var(--reverse-border);
+      border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+    }
+
     @media (max-width: 640px) {
       .bracket-num { font-size: 3.5rem; }
       .med-table { min-width: 540px; }
+      .top-nav .nav-links { gap: 1.25rem; overflow-x: auto; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -114,38 +192,83 @@
 
   <!-- Sticky Navigation -->
   <nav class="top-nav" role="navigation" aria-label="Section navigation">
-    <div class="max-w-3xl mx-auto px-6 flex gap-8">
-      <a href="#fitness">Fitness Panel</a>
-      <a href="#liver-gut">Liver & Gut</a>
-      <a href="#fertility">Fertility</a>
+    <div class="max-w-3xl mx-auto px-6 flex items-center justify-between">
+      <div class="nav-links flex gap-8 overflow-x-auto">
+        <a href="#fitness">Fitness Panel</a>
+        <a href="#liver-gut">Liver & Gut</a>
+        <a href="#fertility">Fertility</a>
+        <a href="#reports">Reports</a>
+      </div>
+      <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <i class="fa-solid fa-moon theme-icon-light"></i>
+        <i class="fa-solid fa-sun theme-icon-dark"></i>
+      </button>
     </div>
   </nav>
 
-  <!-- Header -->
-  <header class="max-w-3xl mx-auto px-6 pt-12 pb-8">
-    <p class="text-xs font-semibold tracking-widest uppercase text-[--muted] mb-2">Health Report Analysis</p>
-    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Pushkar Patil</h1>
-    <p class="text-[--muted] mt-1 text-sm">28 Years / Male / Blood Group: A+ &middot; April 2026 – July 2026</p>
+  <!-- Hero / Intro Section -->
+  <div class="hero">
+    <header class="max-w-3xl mx-auto px-6 pt-12 pb-4">
+      <p class="text-xs font-semibold tracking-widest uppercase text-[--muted] mb-2">Health Report Analysis &middot; April 2026 – July 2026</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Pushkar Patil</h1>
+      <p class="text-[--muted] mt-1 text-sm">28 Years / Male / Blood Group: A+</p>
 
-    <div class="flex flex-wrap gap-3 mt-6">
-      <div class="flex items-center gap-2 bg-[--danger-light] px-3 py-2 rounded-lg">
-        <span class="text-[--danger] font-bold text-lg leading-none">10</span>
-        <span class="text-[--danger] text-xs font-semibold">Abnormal</span>
+      <div class="flex flex-wrap gap-3 mt-6">
+        <div class="flex items-center gap-2 bg-[--danger-light] px-3 py-2 rounded-lg">
+          <span class="text-[--danger] font-bold text-lg leading-none">10</span>
+          <span class="text-[--danger] text-xs font-semibold">Abnormal</span>
+        </div>
+        <div class="flex items-center gap-2 bg-[--warning-light] px-3 py-2 rounded-lg">
+          <span class="text-[--warning] font-bold text-lg leading-none">6</span>
+          <span class="text-[--warning] text-xs font-semibold">Borderline</span>
+        </div>
+        <div class="flex items-center gap-2 bg-[--success-light] px-3 py-2 rounded-lg">
+          <span class="text-[--success] font-bold text-lg leading-none">45</span>
+          <span class="text-[--success] text-xs font-semibold">Normal</span>
+        </div>
+        <div class="flex items-center gap-2 border border-[--border] px-3 py-2 rounded-lg">
+          <span class="text-[--muted] font-bold text-lg leading-none">18</span>
+          <span class="text-[--muted] text-xs font-semibold">Reports</span>
+        </div>
+        <div class="flex items-center gap-2 border border-[--border] px-3 py-2 rounded-lg">
+          <span class="text-[--muted] font-bold text-lg leading-none">70+</span>
+          <span class="text-[--muted] text-xs font-semibold">Parameters</span>
+        </div>
       </div>
-      <div class="flex items-center gap-2 bg-[--warning-light] px-3 py-2 rounded-lg">
-        <span class="text-[--warning] font-bold text-lg leading-none">6</span>
-        <span class="text-[--warning] text-xs font-semibold">Borderline</span>
+    </header>
+
+    <!-- What's Inside -->
+    <div class="max-w-3xl mx-auto px-6 pt-4 pb-10">
+      <p class="text-xs font-semibold tracking-widest uppercase text-[--muted] mb-4">What's inside this dashboard</p>
+      <p class="text-sm text-[--muted] leading-relaxed mb-5">This dashboard consolidates 18 lab reports and prescriptions from April–July 2026 into a single view. Instead of reading raw PDFs, each health issue is organized into 3 brackets with 5 questions answered for each: what's wrong, what the doctor said, what medications were prescribed, how everything connects, and how the medications will reverse each problem.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <a href="#fitness" class="inside-card">
+          <div class="text-[--accent] text-xl mb-2"><i class="fa-solid fa-bolt"></i></div>
+          <p class="font-semibold text-sm">Fitness Panel</p>
+          <p class="text-xs text-[--muted] mt-1 leading-relaxed">Uric acid, Vitamin D, hemoglobin, blood sugar, immune markers (IgE), and allergies</p>
+        </a>
+        <a href="#liver-gut" class="inside-card">
+          <div class="text-[--accent] text-xl mb-2"><i class="fa-solid fa-shield-virus"></i></div>
+          <p class="font-semibold text-sm">Liver & Gut</p>
+          <p class="text-xs text-[--muted] mt-1 leading-relaxed">Fatty liver, gut bacteria, stool analysis, and why washroom urgency after every meal</p>
+        </a>
+        <a href="#fertility" class="inside-card">
+          <div class="text-[--accent] text-xl mb-2"><i class="fa-solid fa-dna"></i></div>
+          <p class="font-semibold text-sm">Fertility</p>
+          <p class="text-xs text-[--muted] mt-1 leading-relaxed">Semen analysis, varicocele, hormone panel, and how metabolic issues affect sperm</p>
+        </a>
       </div>
-      <div class="flex items-center gap-2 bg-[--success-light] px-3 py-2 rounded-lg">
-        <span class="text-[--success] font-bold text-lg leading-none">45</span>
-        <span class="text-[--success] text-xs font-semibold">Normal</span>
-      </div>
-      <div class="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-lg">
-        <span class="text-[--muted] font-bold text-lg leading-none">17</span>
-        <span class="text-[--muted] text-xs font-semibold">Reports</span>
+      <p class="text-xs text-[--muted] mt-5 leading-relaxed">Each section answers: <strong>What is wrong?</strong> &rarr; <strong>What did the doctor say?</strong> &rarr; <strong>What are the medications?</strong> &rarr; <strong>How is everything linked?</strong> &rarr; <strong>How will medications reverse it?</strong> &mdash; Scroll down to begin, or use the navigation above.</p>
+
+      <!-- Disclaimer -->
+      <div class="bg-[--warning-light] border border-[--warning] border-opacity-20 rounded-xl p-4 mt-6">
+        <div class="flex gap-2 items-start">
+          <i class="fa-solid fa-triangle-exclamation text-[--warning] mt-0.5 text-sm"></i>
+          <p class="text-xs text-[--muted] leading-relaxed"><strong class="text-[--fg]">Disclaimer:</strong> This is a personal data summary for reference, not a medical diagnosis. All analysis is derived from lab reports and prescriptions dated April–July 2026. Consult a qualified physician for treatment decisions.</p>
+        </div>
       </div>
     </div>
-  </header>
+  </div>
 
   <main class="max-w-3xl mx-auto px-6 pb-20">
 
@@ -201,7 +324,7 @@
 
             <div class="problem-row">
               <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="font-semibold">Vitamin D Deficient → Improving</span>
+                <span class="font-semibold">Vitamin D Deficient &rarr; Improving</span>
                 <span class="badge badge-warning">INSUFFICIENT</span>
               </div>
               <p class="text-sm text-[--muted] leading-relaxed">April: 19.5 ng/mL (deficient, below 20). July: 23 ng/mL (insufficient, still below 30 target). Supplementing with Calsure D3 66K weekly. Contributing to body pain and immune issues until it reaches 30+.</p>
@@ -219,7 +342,7 @@
                 <span class="font-semibold">Hemoglobin Dropping — Mild Anemia</span>
                 <span class="badge badge-danger">LOW</span>
               </div>
-              <p class="text-sm text-[--muted] leading-relaxed">14.5 (Apr) → 13.9 (May) → 12.7 (Jul 7) → 13.3 (Jul 28). Consistent downward trend. Iron and ferritin are normal, so this is NOT iron-deficiency anemia — likely anemia of chronic inflammation.</p>
+              <p class="text-sm text-[--muted] leading-relaxed">14.5 (Apr) &rarr; 13.9 (May) &rarr; 12.7 (Jul 7) &rarr; 13.3 (Jul 28). Consistent downward trend. Iron and ferritin are normal, so this is NOT iron-deficiency anemia — likely anemia of chronic inflammation.</p>
               <div class="flex gap-4 mt-2">
                 <div class="text-center"><div class="text-xs text-[--muted]">Apr</div><div class="text-sm font-bold text-[--success]">14.5</div></div>
                 <div class="text-center"><div class="text-xs text-[--muted]">May</div><div class="text-sm font-bold text-[--success]">13.9</div></div>
@@ -233,7 +356,7 @@
                 <span class="font-semibold">HbA1c — Prediabetic Edge, Now Improved</span>
                 <span class="badge badge-success">IMPROVED</span>
               </div>
-              <p class="text-sm text-[--muted] leading-relaxed">April: 5.7% (prediabetic boundary) → July: 5.6% (normal). Estimated avg glucose 114 mg/dL. Diet and lifestyle changes are working. This improvement needs to continue.</p>
+              <p class="text-sm text-[--muted] leading-relaxed">April: 5.7% (prediabetic boundary) &rarr; July: 5.6% (normal). Estimated avg glucose 114 mg/dL. Diet and lifestyle changes are working. This improvement needs to continue.</p>
             </div>
 
             <div class="problem-row">
@@ -297,7 +420,7 @@
                 <p class="text-xs text-[--muted] mt-0.5">Fatty liver overproduces uric acid. At the same time, high insulin activates URAT1 in kidneys, telling them to reabsorb uric acid back into blood instead of flushing it out. GFR is also mildly reduced (88 vs 90+).</p>
               </div>
               <div class="chain-item">
-                <p class="text-sm font-semibold">Crystals Form → Body Pain</p>
+                <p class="text-sm font-semibold">Crystals Form &rarr; Body Pain</p>
                 <p class="text-xs text-[--muted] mt-0.5">Above 6.8 mg/dL, uric acid crystallizes into needle-like microcrystals in joints and soft tissues. Your levels (8.9–10.8) are 30–55% above this threshold. Even without a gout attack, these cause chronic low-grade aches.</p>
               </div>
               <div class="chain-item">
@@ -312,6 +435,56 @@
                 <p class="text-sm font-semibold text-[--warning]">The Feedback Loop</p>
                 <p class="text-xs text-[--muted] mt-0.5">High uric acid worsens insulin resistance. Fatty liver worsens insulin resistance. Insulin resistance retains more uric acid. Vitamin D deficiency worsens all three. Breaking any one link — especially through diet/exercise and fixing Vitamin D — starts reversing the cascade.</p>
               </div>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q5: How will medications reverse this? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-rotate-left mr-1"></i> How will medications reverse this?</p>
+            <p class="text-sm text-[--muted] leading-relaxed mb-4">Each medication targets a specific link in the chain above. Here is how they work together to break the cycle:</p>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-capsules"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Febustat 40mg &rarr; Breaks the Uric Acid Overproduction</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Febuxostat blocks xanthine oxidase, the liver enzyme that converts purines into uric acid. By shutting down this enzyme, the liver stops overproducing uric acid — addressing Problem 1 (overproduction) directly.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What happens:</strong> Uric acid levels gradually drop below 6.8 mg/dL (the crystallization threshold) &rarr; existing crystals in joints and soft tissues slowly dissolve &rarr; chronic body pain and stiffness reduce &rarr; less inflammation &rarr; insulin resistance improves slightly (uric acid itself worsens insulin resistance).</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Timeline:</strong> Uric acid starts dropping within 2 weeks. Full effect over 90 days. Crystal dissolution takes months — pain relief is gradual, not immediate.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-sun"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Calsure D3 66K &rarr; Fixes the Amplifier</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> A high-dose weekly Vitamin D supplement (66,000 IU cholecalciferol) rapidly raises your Vitamin D from 23 to the 30+ target. Vitamin D was the amplifier making everything worse — fixing it reverses multiple pathways simultaneously.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What happens:</strong> Insulin sensitivity improves (less insulin &rarr; less fat stored in liver &rarr; less uric acid) &rarr; bone/muscle pain reduces (calcium absorption normalizes) &rarr; immune regulation improves (IgE may start normalizing) &rarr; kidney uric acid excretion improves (less PTH blocking clearance) &rarr; gut barrier strengthens (helps Bracket 2).</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Timeline:</strong> Already improved from 19.5 to 23 in 3 months. Target of 30+ expected within the 12-week course. Benefits compound as the level rises.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box" style="border-color: var(--border); background: var(--card);">
+              <div class="flex items-start gap-3">
+                <div class="text-[--accent] mt-0.5"><i class="fa-solid fa-arrows-rotate"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">The Combined Reversal Effect</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed">Febustat attacks the uric acid problem from the production side. Vitamin D attacks it from the excretion + inflammation side. Together, they break the feedback loop described in Q4: lower uric acid &rarr; less insulin resistance &rarr; less fat stored in liver &rarr; liver produces even less uric acid &rarr; fewer crystals &rarr; less inflammation &rarr; immune system calms down. The same vicious cycle that drove the problems now works in reverse.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What diet/exercise adds:</strong> Medications handle the metabolic chemistry, but diet (reducing refined carbs, fructose, purine-heavy foods) and exercise (improving insulin sensitivity directly) accelerate the reversal. HbA1c already improved from 5.7% to 5.6% through lifestyle alone — proof the approach works.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hemoglobin and IgE -->
+            <div class="mt-4 p-3 border border-[--border] rounded-lg">
+              <p class="text-xs font-semibold text-[--muted] mb-1.5">What about the anemia and high IgE?</p>
+              <p class="text-xs text-[--muted] leading-relaxed"><strong>Hemoglobin (12.7–13.3):</strong> This is anemia of chronic disease — caused by the underlying inflammation, not iron deficiency. As uric acid drops and Vitamin D normalizes, the systemic inflammation decreases, and hemoglobin should recover on its own. No separate medication needed.</p>
+              <p class="text-xs text-[--muted] leading-relaxed mt-1"><strong>IgE (407–447):</strong> The immune overactivation is partly driven by Vitamin D deficiency (Vitamin D regulates immune responses) and the overall inflammatory state. As Vitamin D reaches 30+ and inflammation reduces, IgE is expected to trend down. The pollen allergies (Willow, Goldenrod, Dandelion) are environmental and won't change with medication.</p>
             </div>
           </div>
 
@@ -444,11 +617,11 @@
                 <p class="text-xs text-[--muted] mt-0.5">A healthy liver makes bile to break down fats. A fatty, stressed liver doesn't produce it efficiently. Undigested fat reaching the lower intestine acts as an irritant.</p>
               </div>
               <div class="chain-item">
-                <p class="text-sm font-semibold">Irritated Gut Lining + Immune Dysregulation → Dysbiosis</p>
+                <p class="text-sm font-semibold">Irritated Gut Lining + Immune Dysregulation &rarr; Dysbiosis</p>
                 <p class="text-xs text-[--muted] mt-0.5">The combination of poor bile, high IgE (immune overload from Bracket 1), and Vitamin D deficiency weakens the gut barrier. Harmful yeast and bacteria take over. Pus cells appear — the gut wall is actively fighting.</p>
               </div>
               <div class="chain-item">
-                <p class="text-sm font-semibold">Dysbiosis → Fermentation → Gas → Faster Transit</p>
+                <p class="text-sm font-semibold">Dysbiosis &rarr; Fermentation &rarr; Gas &rarr; Faster Transit</p>
                 <p class="text-xs text-[--muted] mt-0.5">Yeast and excess bacteria ferment your food, producing gas and irritating byproducts. This speeds up how fast food moves through your intestines, leaving less time for water absorption.</p>
               </div>
               <div class="chain-item">
@@ -457,7 +630,85 @@
               </div>
               <div class="chain-item loop">
                 <p class="text-sm font-semibold text-[--warning]">The Loop Back to the Liver</p>
-                <p class="text-xs text-[--muted] mt-0.5">Gut dysbiosis increases intestinal permeability ("leaky gut"), allowing bacterial toxins into the portal vein — straight to the liver. This worsens liver inflammation and fat accumulation. Fix the gut → help the liver. Fix the liver → better bile → help the gut.</p>
+                <p class="text-xs text-[--muted] mt-0.5">Gut dysbiosis increases intestinal permeability ("leaky gut"), allowing bacterial toxins into the portal vein — straight to the liver. This worsens liver inflammation and fat accumulation. Fix the gut &rarr; help the liver. Fix the liver &rarr; better bile &rarr; help the gut.</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="q-divider">
+
+          <!-- Q5: How will medications reverse this? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-rotate-left mr-1"></i> How will medications reverse this?</p>
+            <p class="text-sm text-[--muted] leading-relaxed mb-4">Five medications working together — each targeting a different stage of the liver-gut chain:</p>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Nashliv Tab &rarr; Repairs the Liver</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Contains Silymarin (milk thistle extract) + L-Ornithine L-Aspartate. Silymarin is a potent antioxidant that protects liver cells from further damage and promotes regeneration of healthy liver tissue. L-Ornithine L-Aspartate helps the liver process ammonia and toxins more efficiently.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Fat stored in liver cells gradually clears &rarr; liver size normalizes (15.4 cm &rarr; &lt;15 cm) &rarr; SGPT drops back below 45 &rarr; bilirubin processing improves &rarr; liver starts producing better-quality bile &rarr; fat digestion improves downstream.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Timeline:</strong> 90-day course. SGPT and bilirubin improvements can appear within 4–6 weeks. Full fatty liver reversal takes 3–6 months with continued diet changes.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-droplet"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Bilyspa 4mg &rarr; Fixes the Bile Problem</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Otilonium Bromide improves bile flow from the liver into the intestine. More bile reaching your food means fats get properly broken down and absorbed in the upper intestine, instead of reaching the lower intestine undigested.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Undigested fat no longer irritates the colon &rarr; reduces one major trigger for post-meal urgency &rarr; bloating decreases &rarr; nutrient absorption improves (especially fat-soluble vitamins like Vitamin D — helping Bracket 1 too).</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-hand"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Colospa X &rarr; Calms the Overactive Gut (Immediate Relief)</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Mebeverine 135mg is an antispasmodic that directly relaxes the smooth muscle of the intestinal wall. Chlordiazepoxide calms the nerve signals that trigger the exaggerated gastrocolic reflex. This is the "symptom relief" medication — it doesn't fix the root cause but makes life bearable while the other medications do their work.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Post-meal cramping and urgency reduce significantly &rarr; you can eat without dreading the washroom trip &rarr; 15-day course to break the cycle while Nashliv and Providac fix the underlying problems.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-shield"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Sompraz 40mg &rarr; Protects While Healing Happens</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Esomeprazole is a proton pump inhibitor (PPI) that shuts down acid-producing pumps in the stomach. Reduces stomach acid by up to 90%. This protects the upper GI tract lining from acid erosion while the gut is healing from dysbiosis.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Creates a less acidic environment &rarr; stomach lining repairs &rarr; reduces any acid-related irritation that could worsen the IBS symptoms. Short 15-day course — not intended for long-term use.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-bacteria"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Providac Cap &rarr; Restores Gut Balance</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Contains Lactobacillus (beneficial bacteria). These "good soldiers" are dropped directly into your gut to compete with the overgrown yeast and harmful bacteria. They colonize the intestinal lining, produce antimicrobial substances, and crowd out the harmful organisms.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Yeast overgrowth reduces (2–3 &rarr; absent) &rarr; harmful bacteria brought under control &rarr; pus cells normalize (4–5 &rarr; 0–3) as inflammation subsides &rarr; gut barrier strengthens &rarr; the "leaky gut" loop to the liver breaks &rarr; fermentation decreases &rarr; gas and urgency reduce.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Timeline:</strong> 30-day course. Gut flora shifts begin within 1–2 weeks, but full rebalancing takes the entire course and beyond.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box" style="border-color: var(--border); background: var(--card);">
+              <div class="flex items-start gap-3">
+                <div class="text-[--accent] mt-0.5"><i class="fa-solid fa-arrows-rotate"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">The Reversal Sequence</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Weeks 1–2 (Immediate relief):</strong> Colospa X and Sompraz calm symptoms. You notice less urgency and cramping after meals.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Weeks 2–4 (Gut healing):</strong> Providac starts rebalancing bacteria. Yeast starts reducing. Inflammation decreases.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Weeks 4–12 (Liver recovery):</strong> Nashliv progressively clears liver fat. Bilyspa ensures better bile flow. As liver heals, bile quality improves, further helping gut digestion. The liver-gut loop reverses: healthier gut &rarr; fewer toxins to liver &rarr; healthier liver &rarr; better bile &rarr; healthier gut.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>October review:</strong> Updated LFT (liver function), TSH, fasting lipid profile, HBsAg, and Anti-HCV tests will confirm progress.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -516,11 +767,11 @@
                   <div class="text-[0.625rem] text-[--muted]">Grade III (Moderate)</div>
                   <div class="text-base font-bold text-[--warning]">10%</div>
                 </div>
-                <div class="bg-gray-50 rounded-lg p-2.5 text-center">
+                <div class="rounded-lg p-2.5 text-center border border-[--border]">
                   <div class="text-[0.625rem] text-[--muted]">Grade II (Sluggish)</div>
                   <div class="text-base font-bold">60%</div>
                 </div>
-                <div class="bg-gray-50 rounded-lg p-2.5 text-center">
+                <div class="rounded-lg p-2.5 text-center border border-[--border]">
                   <div class="text-[0.625rem] text-[--muted]">Grade I (Weak)</div>
                   <div class="text-base font-bold">30%</div>
                 </div>
@@ -591,9 +842,9 @@
               <table class="med-table">
                 <thead><tr><th>Medicine</th><th>Purpose</th><th>Dose</th><th>Duration</th></tr></thead>
                 <tbody>
-                  <tr><td class="font-semibold">CoQ10</td><td>Antioxidant — supports sperm energy production and quality</td><td>Daily</td><td>Ongoing</td></tr>
-                  <tr><td class="font-semibold">Ubiquol / Fertility Supplements</td><td>Supports sperm motility and overall fertility</td><td>As directed</td><td>Ongoing</td></tr>
-                  <tr><td class="font-semibold">Calsure D3 66K</td><td>Vitamin D — indirectly supports sperm production (shared with Bracket 1)</td><td>Once a week</td><td>12 weeks</td></tr>
+                  <tr><td class="font-semibold">Maxoza L Sachet</td><td>L-Carnitine + Zinc — improves sperm count, motility, energy</td><td>Once daily (in water)</td><td>1 month</td></tr>
+                  <tr><td class="font-semibold">Tab Ubiquinol</td><td>Active CoQ10 — antioxidant, protects sperm from damage</td><td>Once daily</td><td>1 month</td></tr>
+                  <tr><td class="font-semibold">Calsure D3 66K</td><td>Vitamin D — supports sperm production (shared with Bracket 1)</td><td>Once a week</td><td>12 weeks</td></tr>
                 </tbody>
               </table>
             </div>
@@ -628,6 +879,242 @@
             </div>
           </div>
 
+          <hr class="q-divider">
+
+          <!-- Q5: How will medications reverse this? -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-rotate-left mr-1"></i> How will medications reverse this?</p>
+            <p class="text-sm text-[--muted] leading-relaxed mb-4">Three supplements targeting the local testicular environment, while Brackets 1 and 2 medications fix the systemic metabolic issues that are indirectly hurting sperm production:</p>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-bolt"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Maxoza L Sachet &rarr; Fuels the Sperm Cells</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> L-Carnitine is an amino acid that transports fatty acids into the mitochondria (energy factories) of cells. Sperm cells are among the most energy-demanding cells in the body — they need to swim continuously. L-Carnitine provides the fuel for this journey. Zinc supports testosterone production and is essential for DNA integrity in sperm.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Sperm motility quality improves (more Grade III/IV, fewer Grade I/II) &rarr; sperm have more energy to swim forward &rarr; count may also improve as the testicular environment becomes more supportive &rarr; sperm DNA fragmentation decreases (zinc's role).</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Timeline:</strong> Sperm take ~74 days to develop fully. Effects of supplementation begin accumulating immediately but won't be visible in a semen analysis until 2–3 months of consistent use. This is why the September retest is critical.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-shield-virus"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Tab Ubiquinol (CoQ10) &rarr; Shields Sperm from Damage</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Ubiquinol is the active form of Coenzyme Q10, a powerful antioxidant that neutralizes free radicals. Your metabolic issues (high uric acid, fatty liver, inflammation) are producing excessive oxidative stress — free radicals that directly damage sperm DNA, cell membranes, and the cellular machinery needed for motility.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Oxidative damage to sperm-producing cells (Sertoli and Leydig cells) decreases &rarr; new sperm develop with healthier membranes and intact DNA &rarr; morphology improves (fewer head defects, currently 35%) &rarr; motility improves (cells are structurally sounder) &rarr; overall sperm quality rises.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>Why ubiquinol, not ubiquinone:</strong> Ubiquinol is pre-converted and directly usable by cells. Standard CoQ10 (ubiquinone) needs to be converted first, which is less efficient — especially when the body is already under metabolic stress.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box">
+              <div class="flex items-start gap-3">
+                <div class="text-[--reverse-icon] mt-0.5"><i class="fa-solid fa-sun"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">Calsure D3 66K &rarr; Activates Testicular Receptors</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>How it works:</strong> Vitamin D receptors (VDR) are present throughout the male reproductive tract — in Sertoli cells, Leydig cells, and in mature sperm. At 19.5–23 ng/mL (deficient/insufficient), these receptors aren't being activated properly. Raising Vitamin D to 30+ "switches on" these receptors, directly supporting sperm production, calcium signaling in sperm (needed for the final "capacitation" step before fertilization), and testosterone production.</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed"><strong>What reverses:</strong> Testicular Vitamin D receptors activate &rarr; sperm production increases (targeting 15M+ from current 12M) &rarr; sperm calcium signaling improves &rarr; motility quality improves &rarr; the systemic benefits (lower inflammation, better insulin sensitivity) from Bracket 1 compound the fertility improvement.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="reversal-box" style="border-color: var(--border); background: var(--card);">
+              <div class="flex items-start gap-3">
+                <div class="text-[--accent] mt-0.5"><i class="fa-solid fa-arrows-rotate"></i></div>
+                <div>
+                  <p class="text-sm font-semibold">The Cross-Bracket Reversal Effect</p>
+                  <p class="text-xs text-[--muted] mt-1 leading-relaxed">Fertility medications alone would help, but the real power comes from fixing the metabolic foundation simultaneously:</p>
+                  <ul class="text-xs text-[--muted] mt-1 space-y-1 ml-3 list-disc leading-relaxed">
+                    <li><strong>Febustat</strong> (Bracket 1) drops uric acid &rarr; less oxidative stress in testes &rarr; sperm cells develop in a cleaner environment</li>
+                    <li><strong>Nashliv</strong> (Bracket 2) heals the liver &rarr; less systemic inflammation &rarr; lower scrotal temperature &rarr; better spermatogenesis</li>
+                    <li><strong>Providac</strong> (Bracket 2) fixes gut &rarr; better nutrient absorption &rarr; zinc, L-carnitine, and CoQ10 from supplements are actually absorbed properly</li>
+                    <li><strong>Vitamin D</strong> (shared) activates testicular receptors directly + reduces inflammation + improves insulin sensitivity</li>
+                  </ul>
+                  <p class="text-xs text-[--muted] mt-2 leading-relaxed"><strong>September retest target:</strong> Sperm count above 15M/ml, improved motility grades (ideally some Grade IV), and reduced head defects. If conservative approach works &rarr; no surgery needed. If parameters don't improve sufficiently &rarr; varicocelectomy becomes the next step.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== -->
+    <!-- ALL REPORTS (PDF LINKS)        -->
+    <!-- ============================== -->
+    <section id="reports" class="bracket-section mb-16">
+      <div class="bg-[--card] rounded-2xl shadow-sm border border-[--border] overflow-hidden">
+
+        <div class="px-6 sm:px-8 pt-8 pb-6 border-b border-[--border]">
+          <div class="flex items-end gap-4">
+            <span class="bracket-num" style="opacity:0.15"><i class="fa-solid fa-file-pdf" style="font-size:3.5rem"></i></span>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Original Reports</h2>
+              <p class="text-[--muted] text-sm mt-1">Click any report to open the original lab PDF. These are the raw source documents from which all analysis above is derived.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 sm:px-8 py-8">
+
+          <!-- Fitness Panel Reports -->
+          <div class="mb-8">
+            <p class="q-label"><i class="fa-solid fa-bolt mr-1"></i> Fitness Panel — Blood Work, Vitamins, CBC, Hormones, Allergies</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <a href="fitness-panel/fitness-advance.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#9889;</div>
+                <div>
+                  <p class="text-sm font-semibold">Fitness Advance (Full Panel)</p>
+                  <p class="report-meta">01 Apr 2026 &middot; Hy Patho Lab</p>
+                </div>
+              </a>
+              <a href="fitness-panel/blood-group-and-haemoglobin.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#129656;</div>
+                <div>
+                  <p class="text-sm font-semibold">Blood Group + Hb + Uric Acid</p>
+                  <p class="report-meta">05 May 2026 &middot; Ashoka Lab</p>
+                </div>
+              </a>
+              <a href="fitness-panel/blood-sugar-and-fasting.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#127853;</div>
+                <div>
+                  <p class="text-sm font-semibold">Blood Sugar + Urine</p>
+                  <p class="report-meta">01 Apr 2026 &middot; Ashoka Lab</p>
+                </div>
+              </a>
+              <a href="fitness-panel/allergy-test.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#129516;</div>
+                <div>
+                  <p class="text-sm font-semibold">Allergy Test (107 Allergens)</p>
+                  <p class="report-meta">21 Jun 2026 &middot; TATA 1mg Labs</p>
+                </div>
+              </a>
+              <a href="fitness-panel/uric-acid.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128200;</div>
+                <div>
+                  <p class="text-sm font-semibold">Uric Acid Follow-up #1</p>
+                  <p class="report-meta">27 May 2026 &middot; Ashoka Lab</p>
+                </div>
+              </a>
+              <a href="fitness-panel/uric-acid-1.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128200;</div>
+                <div>
+                  <p class="text-sm font-semibold">Uric Acid Follow-up #2</p>
+                  <p class="report-meta">24 Apr 2026 &middot; Nucleus Diagnostics</p>
+                </div>
+              </a>
+              <a href="fitness-panel/cbc.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#129656;</div>
+                <div>
+                  <p class="text-sm font-semibold">CBC (Complete Blood Count)</p>
+                  <p class="report-meta">07 Jul 2026 &middot; Ashoka Lab, Pune</p>
+                </div>
+              </a>
+              <a href="fitness-panel/latest-cbc.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#129656;</div>
+                <div>
+                  <p class="text-sm font-semibold">Latest CBC (USA)</p>
+                  <p class="report-meta">28 Jul 2026 &middot; Quest Diagnostics, Dallas TX</p>
+                </div>
+              </a>
+              <a href="fitness-panel/thyroid-hba1c-hormones.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#129516;</div>
+                <div>
+                  <p class="text-sm font-semibold">Thyroid + HbA1c + Prolactin + Testosterone</p>
+                  <p class="report-meta">07 Jul 2026 &middot; Hy Patho Lab, Pune</p>
+                </div>
+              </a>
+              <a href="fitness-panel/ferritin-vitamins-hormones.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128138;</div>
+                <div>
+                  <p class="text-sm font-semibold">Vitamin D, B12, Ferritin, Iron, FSH/LH, Calcium</p>
+                  <p class="report-meta">14 Jul 2026 &middot; Apollo Diagnostics, Hyderabad</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Liver & Gut Reports -->
+          <div class="mb-8">
+            <p class="q-label"><i class="fa-solid fa-shield-virus mr-1"></i> Liver & Gut — Liver, GI Tract, Stool, Imaging, Gastro Prescription</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <a href="liver-and-gut/abdomen-sonography.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128225;</div>
+                <div>
+                  <p class="text-sm font-semibold">Abdomen & Pelvis USG</p>
+                  <p class="report-meta">18 Jun 2026 &middot; Sonoclinic</p>
+                </div>
+              </a>
+              <a href="liver-and-gut/stool-examination.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128269;</div>
+                <div>
+                  <p class="text-sm font-semibold">Stool Examination</p>
+                  <p class="report-meta">18 Jun 2026 &middot; Ashoka Lab</p>
+                </div>
+              </a>
+              <a href="liver-and-gut/fecal-calprotectin.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128172;</div>
+                <div>
+                  <p class="text-sm font-semibold">Fecal Calprotectin</p>
+                  <p class="report-meta">19 Jun 2026 &middot; Hy Patho Lab</p>
+                </div>
+              </a>
+              <a href="liver-and-gut/h-pylori.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#129440;</div>
+                <div>
+                  <p class="text-sm font-semibold">H. Pylori (IgG & IgM)</p>
+                  <p class="report-meta">18 Jun 2026 &middot; Hy Patho Lab</p>
+                </div>
+              </a>
+              <a href="liver-and-gut/fibroscan.jpeg" target="_blank" class="report-card">
+                <div class="report-icon">&#128225;</div>
+                <div>
+                  <p class="text-sm font-semibold">FibroScan Result</p>
+                  <p class="report-meta">Jul 2026 &middot; Gastro Hub</p>
+                </div>
+              </a>
+              <a href="liver-and-gut/liver-meds.jpg" target="_blank" class="report-card">
+                <div class="report-icon">&#128203;</div>
+                <div>
+                  <p class="text-sm font-semibold">Gastro Prescription (IBS + Liver)</p>
+                  <p class="report-meta">03 Jul 2026 &middot; Gastro Hub, Pimpri</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Fertility Reports -->
+          <div>
+            <p class="q-label"><i class="fa-solid fa-dna mr-1"></i> Fertility — Semen Analysis, Scrotal Doppler, Fertility Prescription</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <a href="fertility/semen-analysis.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128300;</div>
+                <div>
+                  <p class="text-sm font-semibold">Semen Analysis</p>
+                  <p class="report-meta">11 Jul 2026 &middot; Ashoka Lab, Pune</p>
+                </div>
+              </a>
+              <a href="fertility/scrotal-doppler.pdf" target="_blank" class="report-card">
+                <div class="report-icon">&#128225;</div>
+                <div>
+                  <p class="text-sm font-semibold">Scrotal Doppler (Varicocele)</p>
+                  <p class="report-meta">13 Jul 2026 &middot; Ruby Hall Clinic, Hinjawadi</p>
+                </div>
+              </a>
+              <a href="fertility/fertility-meds.jpg" target="_blank" class="report-card">
+                <div class="report-icon">&#128203;</div>
+                <div>
+                  <p class="text-sm font-semibold">Fertility Prescription</p>
+                  <p class="report-meta">11 Jul 2026 &middot; Akshaya Hospital, Pune</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
@@ -636,18 +1123,37 @@
 
   <!-- Footer -->
   <footer class="max-w-3xl mx-auto px-6 pb-12">
-    <div class="bg-amber-50 border border-amber-200 rounded-xl p-5">
+    <div class="bg-[--warning-light] border border-[--warning] border-opacity-20 rounded-xl p-5">
       <div class="flex gap-2 items-start">
-        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-sm"></i>
+        <i class="fa-solid fa-triangle-exclamation text-[--warning] mt-0.5 text-sm"></i>
         <div>
-          <p class="text-sm font-semibold text-amber-800">Disclaimer</p>
-          <p class="text-xs text-amber-700 mt-1 leading-relaxed">This is a personal data summary for reference only, not a medical diagnosis. All analysis is derived from 17 lab reports and 2 prescriptions dated April–July 2026. Consult a qualified physician before making any treatment decisions. Last updated 29 Jul 2026.</p>
+          <p class="text-sm font-semibold" style="color: var(--warning)">Disclaimer</p>
+          <p class="text-xs text-[--muted] mt-1 leading-relaxed">This is a personal data summary for reference only, not a medical diagnosis. All analysis is derived from 18 lab reports and 2 prescriptions dated April–July 2026. Consult a qualified physician before making any treatment decisions. Last updated 09 Aug 2026.</p>
         </div>
       </div>
     </div>
   </footer>
 
   <script>
+    // Dark mode toggle
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    // Apply saved theme on load
+    (function() {
+      const saved = localStorage.getItem('theme');
+      if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+
     // Scroll-triggered fade-in for each bracket section
     const sections = document.querySelectorAll('.bracket-section');
     const observer = new IntersectionObserver((entries) => {
